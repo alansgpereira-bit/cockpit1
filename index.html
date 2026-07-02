@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cockpit Gerencial - Dashboard de Lojas</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Global Filters -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">P</div>
+                <div class="logo-text">
+                    <h1>Pisco Cockpit</h1>
+                    <p>Business Intelligence</p>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="filter-section">
+                <div class="filter-section-title">Filtros Globais</div>
+                
+                <!-- Search Store -->
+                <div class="control-group">
+                    <label for="store-search"><i class="fa-solid fa-magnifying-glass"></i> Pesquisar Loja</label>
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-search search-icon"></i>
+                        <input type="text" id="store-search" class="search-input" placeholder="Digite o nome da loja...">
+                    </div>
+                </div>
+
+                <!-- Select Store Dropdown -->
+                <div class="control-group">
+                    <label for="filter-store">Selecionar Equipamento/Loja</label>
+                    <select id="filter-store" class="custom-select">
+                        <option value="ALL">Todas as Lojas</option>
+                    </select>
+                </div>
+
+                <!-- Select Period -->
+                <div class="control-group">
+                    <label for="filter-period">Mês/Ano de Referência</label>
+                    <select id="filter-period" class="custom-select">
+                        <option value="ALL">Todo o Histórico</option>
+                    </select>
+                </div>
+
+                <!-- Select Product -->
+                <div class="control-group">
+                    <label for="filter-product">Linha de Produto</label>
+                    <select id="filter-product" class="custom-select">
+                        <option value="ALL">Todos os Produtos</option>
+                    </select>
+                </div>
+
+                <!-- Select State -->
+                <div class="control-group">
+                    <label for="filter-state">Estado (UF)</label>
+                    <select id="filter-state" class="custom-select">
+                        <option value="ALL">Todos os Estados</option>
+                    </select>
+                </div>
+
+                <!-- Select City -->
+                <div class="control-group">
+                    <label for="filter-city">Cidade</label>
+                    <select id="filter-city" class="custom-select">
+                        <option value="ALL">Todas as Cidades</option>
+                    </select>
+                </div>
+
+                <button id="btn-reset-filters" class="btn btn-reset">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> Limpar Filtros
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Area -->
+        <main class="main-content">
+            <!-- Header and Tab Switcher -->
+            <header class="dashboard-header">
+                <div class="tabs-navigation">
+                    <button class="tab-btn active" data-tab="tab-cockpit">
+                        <i class="fa-solid fa-chart-line"></i> Cockpit Gerencial
+                    </button>
+                    <button class="tab-btn" data-tab="tab-volume">
+                        <i class="fa-solid fa-chart-pie"></i> Canais & Volume
+                    </button>
+                    <button class="tab-btn" data-tab="tab-compare">
+                        <i class="fa-solid fa-code-compare"></i> Comparativo
+                    </button>
+                </div>
+                
+                <div class="filter-summary" id="filter-summary-badge">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span id="filter-summary-text">Exibindo dados gerais</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: COCKPIT GERENCIAL -->
+            <div id="tab-cockpit" class="tab-content active">
+                <!-- KPI Cards -->
+                <div class="kpis-grid">
+                    <!-- Billing KPI -->
+                    <div class="kpi-card cyan">
+                        <div class="kpi-header">
+                            <span>Faturamento Geral</span>
+                            <i class="fa-solid fa-dollar-sign kpi-icon"></i>
+                        </div>
+                        <div class="kpi-value" id="kpi-faturamento">R$ 0,00</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend positive" id="trend-faturamento"><i class="fa-solid fa-caret-up"></i> Histórico</span>
+                            <span>Valor Bruto Transacionado</span>
+                        </div>
+                    </div>
+                    <!-- Commission KPI -->
+                    <div class="kpi-card purple">
+                        <div class="kpi-header">
+                            <span>Comissão Bruta</span>
+                            <i class="fa-solid fa-hand-holding-dollar kpi-icon"></i>
+                        </div>
+                        <div class="kpi-value" id="kpi-comissao">R$ 0,00</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend positive" id="trend-comissao"><i class="fa-solid fa-percent"></i> Margem</span>
+                            <span id="kpi-comissao-percent">0% do Faturamento</span>
+                        </div>
+                    </div>
+                    <!-- Quantity KPI -->
+                    <div class="kpi-card emerald">
+                        <div class="kpi-header">
+                            <span>Qtd. de Vendas</span>
+                            <i class="fa-solid fa-basket-shopping kpi-icon"></i>
+                        </div>
+                        <div class="kpi-value" id="kpi-vendas">0</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend positive"><i class="fa-solid fa-receipt"></i> Transações</span>
+                            <span>Total de negócios efetuados</span>
+                        </div>
+                    </div>
+                    <!-- Meta Monthly KPI -->
+                    <div class="kpi-card amber">
+                        <div class="kpi-header">
+                            <span>Meta Mensal</span>
+                            <i class="fa-solid fa-bullseye kpi-icon"></i>
+                        </div>
+                        <div class="kpi-value" id="kpi-meta">0,0%</div>
+                        <div class="kpi-footer">
+                            <span class="kpi-trend" id="trend-meta-label">Meta: R$ 50k / loja</span>
+                            <span>Atingimento do faturamento</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raio-X por Loja Específico -->
+                <div class="raio-x-container">
+                    <div class="raio-x-header">
+                        <div class="raio-x-title">
+                            <i class="fa-solid fa-stethoscope"></i> Raio-X de Resultados da Loja: <span id="raio-x-store-name">Selecione uma loja...</span>
+                        </div>
+                        <span class="card-subtitle" id="raio-x-location">-</span>
+                    </div>
+                    <div class="raio-x-grid">
+                        <div class="raio-x-metric">
+                            <div class="raio-x-metric-label">Faturamento da Loja</div>
+                            <div class="raio-x-metric-value" id="rx-faturamento">R$ 0,00</div>
+                        </div>
+                        <div class="raio-x-metric">
+                            <div class="raio-x-metric-label">Comissão da Loja</div>
+                            <div class="raio-x-metric-value" id="rx-comissao">R$ 0,00</div>
+                        </div>
+                        <div class="raio-x-metric">
+                            <div class="raio-x-metric-label">Quantidade de Transações</div>
+                            <div class="raio-x-metric-value" id="rx-transacoes">0</div>
+                        </div>
+                        <div class="raio-x-metric">
+                            <div class="raio-x-metric-label">% Atingimento Meta</div>
+                            <div class="raio-x-metric-value" id="rx-percentual-meta">0,0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main charts section -->
+                <div class="sections-grid">
+                    <!-- Billing Timeline Chart -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-timeline"></i> Histórico de Faturamento
+                            </div>
+                            <span class="card-subtitle">Evolução temporal desde a inauguração</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-billing-history"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Rankings Top 5/10 list -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-trophy"></i> Rankings Principais (Top 10)
+                            </div>
+                            <div class="tabs-navigation" style="padding: 0.2rem; border-radius: 8px;">
+                                <button class="tab-btn active" id="rank-btn-stores" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">Lojas</button>
+                                <button class="tab-btn" id="rank-btn-comm" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">Comissão</button>
+                            </div>
+                        </div>
+                        <div class="ranking-list" id="rankings-container">
+                            <!-- Items dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CANAIS E VOLUME DE VENDAS -->
+            <div id="tab-volume" class="tab-content">
+                <!-- Row 1: Time distribution charts -->
+                <div class="sections-grid equal">
+                    <!-- Hourly distribution -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-clock"></i> Volume de Vendas por Horários
+                            </div>
+                            <span class="card-subtitle">Faturamento acumulado por hora do dia</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-hourly-volume"></canvas>
+                        </div>
+                    </div>
+                    <!-- Day of week distribution -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-calendar-days"></i> Volume de Vendas por Dia da Semana
+                            </div>
+                            <span class="card-subtitle">Faturamento acumulado por dia da semana</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-weekly-volume"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Payment channels pie charts -->
+                <div class="sections-grid triple">
+                    <!-- Sale type distribution -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-credit-card"></i> Tipo de Venda
+                            </div>
+                            <span class="card-subtitle">Débito, Crédito, Parcelado ou PIX</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-payment-type"></canvas>
+                        </div>
+                    </div>
+                    <!-- Cards Flags distribution -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-money-check-dollar"></i> Bandeiras do Cartão
+                            </div>
+                            <span class="card-subtitle">Participação de mercado por bandeira</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-payment-flag"></canvas>
+                        </div>
+                    </div>
+                    <!-- Installments distribution -->
+                    <div class="dashboard-card">
+                        <div class="card-title-container">
+                            <div class="card-title">
+                                <i class="fa-solid fa-layer-group"></i> Quantidade de Parcelas
+                            </div>
+                            <span class="card-subtitle">Distribuição por número de parcelas</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-payment-installments"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: COMPARATIVO ENTRE LOJAS -->
+            <div id="tab-compare" class="tab-content">
+                <!-- Comparisons columns selection panel -->
+                <div class="comparison-container">
+                    <!-- Column 1 selection -->
+                    <div class="comparison-column active" id="comp-col-1">
+                        <div class="comparison-selector-header">Loja Comparativa 1</div>
+                        <select class="custom-select comp-store-select" id="comp-select-1">
+                            <option value="NONE">-- Selecionar Loja --</option>
+                        </select>
+                        <div class="comparison-metrics-list">
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Faturamento</div>
+                                <div class="comparison-stat-value" id="comp-val-faturamento-1">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Comissão</div>
+                                <div class="comparison-stat-value" id="comp-val-comissao-1">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Ticket Médio</div>
+                                <div class="comparison-stat-value" id="comp-val-ticket-1">-</div>
+                            </div>
+                            <div>
+                                <div class="comparison-stat-label" style="text-align:center; font-size: 0.65rem; margin-bottom: 0.25rem;">Mix de Produtos</div>
+                                <div class="product-breakdown-bar" id="comp-mix-bar-1">
+                                    <!-- segments -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2 selection -->
+                    <div class="comparison-column active" id="comp-col-2">
+                        <div class="comparison-selector-header">Loja Comparativa 2</div>
+                        <select class="custom-select comp-store-select" id="comp-select-2">
+                            <option value="NONE">-- Selecionar Loja --</option>
+                        </select>
+                        <div class="comparison-metrics-list">
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Faturamento</div>
+                                <div class="comparison-stat-value" id="comp-val-faturamento-2">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Comissão</div>
+                                <div class="comparison-stat-value" id="comp-val-comissao-2">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Ticket Médio</div>
+                                <div class="comparison-stat-value" id="comp-val-ticket-2">-</div>
+                            </div>
+                            <div>
+                                <div class="comparison-stat-label" style="text-align:center; font-size: 0.65rem; margin-bottom: 0.25rem;">Mix de Produtos</div>
+                                <div class="product-breakdown-bar" id="comp-mix-bar-2">
+                                    <!-- segments -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3 selection -->
+                    <div class="comparison-column active" id="comp-col-3">
+                        <div class="comparison-selector-header">Loja Comparativa 3</div>
+                        <select class="custom-select comp-store-select" id="comp-select-3">
+                            <option value="NONE">-- Selecionar Loja --</option>
+                        </select>
+                        <div class="comparison-metrics-list">
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Faturamento</div>
+                                <div class="comparison-stat-value" id="comp-val-faturamento-3">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Comissão</div>
+                                <div class="comparison-stat-value" id="comp-val-comissao-3">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Ticket Médio</div>
+                                <div class="comparison-stat-value" id="comp-val-ticket-3">-</div>
+                            </div>
+                            <div>
+                                <div class="comparison-stat-label" style="text-align:center; font-size: 0.65rem; margin-bottom: 0.25rem;">Mix de Produtos</div>
+                                <div class="product-breakdown-bar" id="comp-mix-bar-3">
+                                    <!-- segments -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 4 selection -->
+                    <div class="comparison-column active" id="comp-col-4">
+                        <div class="comparison-selector-header">Loja Comparativa 4</div>
+                        <select class="custom-select comp-store-select" id="comp-select-4">
+                            <option value="NONE">-- Selecionar Loja --</option>
+                        </select>
+                        <div class="comparison-metrics-list">
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Faturamento</div>
+                                <div class="comparison-stat-value" id="comp-val-faturamento-4">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Comissão</div>
+                                <div class="comparison-stat-value" id="comp-val-comissao-4">-</div>
+                            </div>
+                            <div class="comparison-stat-box">
+                                <div class="comparison-stat-label">Ticket Médio</div>
+                                <div class="comparison-stat-value" id="comp-val-ticket-4">-</div>
+                            </div>
+                            <div>
+                                <div class="comparison-stat-label" style="text-align:center; font-size: 0.65rem; margin-bottom: 0.25rem;">Mix de Produtos</div>
+                                <div class="product-breakdown-bar" id="comp-mix-bar-4">
+                                    <!-- segments -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend for Mix Products breakdown -->
+                <div class="product-breakdown-labels" style="margin-top: -0.75rem;">
+                    <span class="prod-label-item"><span class="dot totens"></span> Totens</span>
+                    <span class="prod-label-item"><span class="dot smart"></span> Smart</span>
+                    <span class="prod-label-item"><span class="dot consignado"></span> Consignado</span>
+                    <span class="prod-label-item"><span class="dot emerald"></span> Pix</span>
+                    <span class="prod-label-item"><span class="dot dot-pay"></span> Pay</span>
+                </div>
+
+                <!-- Comparison Chart -->
+                <div class="dashboard-card">
+                    <div class="card-title-container">
+                        <div class="card-title">
+                            <i class="fa-solid fa-code-compare"></i> Comparativo de Evolução Mensal
+                        </div>
+                        <span class="card-subtitle">Comparativo de faturamento histórico das lojas selecionadas</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-compare-history"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
